@@ -287,7 +287,8 @@ $ gts select CDS ecoli.gb | gts extract > ecoli_cds.gb
 Let's check out the summary of the first sequence extracted by piping the output to the `gts pick` command.
 
 ```sh
-$ NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+$ gts select CDS ecoli.gb | gts extract | gts pick 1 | gts summary
+NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
 Sequence Summary
       Length:	66
            A:	21
