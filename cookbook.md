@@ -1,3 +1,20 @@
+           * [Learn &amp; contribute](#learn--contribute)
+            * [Connect with others](#connect-with-others)
+   * [cookbook](#cookbook)
+   * [The GTS Cookbook](#the-gts-cookbook)
+      * [Downloading database entries with TogoWS.](#downloading-database-entries-with-togows)
+      * [Printing the summary of a GenBank file.](#printing-the-summary-of-a-genbank-file)
+      * [Filtering features.](#filtering-features)
+      * [Querying feature information.](#querying-feature-information)
+      * [Extracting sequences from the GenBank file.](#extracting-sequences-from-the-genbank-file)
+      * [Inserting literal sequences.](#inserting-literal-sequences)
+      * [Inserting the sequences of interest into another sequence.](#inserting-the-sequences-of-interest-into-another-sequence)
+      * [Explore the tools yourself!](#explore-the-tools-yourself)
+               * [Clone this wiki locally](#clone-this-wiki-locally)
+               * [Essential cookies](#essential-cookies)
+               * [Always active](#always-active)
+               * [Analytics cookies](#analytics-cookies)
+
 # The GTS Cookbook
 Here you will find examples of GTS tools in action.
 This page will be a good starting point for getting to know the GTS command line tool.
