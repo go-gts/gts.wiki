@@ -1,6 +1,3 @@
-           * [Learn &amp; contribute](#learn--contribute)
-            * [Connect with others](#connect-with-others)
-   * [cookbook](#cookbook)
    * [The GTS Cookbook](#the-gts-cookbook)
       * [Downloading database entries with TogoWS.](#downloading-database-entries-with-togows)
       * [Printing the summary of a GenBank file.](#printing-the-summary-of-a-genbank-file)
