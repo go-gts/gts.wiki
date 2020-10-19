@@ -375,4 +375,82 @@ seq	feature	location	codon_start	db_xref	gene	gene_synonym	locus_tag	product	pro
 NC_000913.3	CDS	5..70	1	UniProtKB/Swiss-Prot:P0AD86,ASAP:ABE-0000006,ECOCYC:EG11277,EcoGene:EG11277,GeneID:944742	thrL	ECK0001	b0001	thr operon leader peptide	NP_414542.1	11	MKRISTTITTTITITTGNGAG
 ```
 
-The starting position of the location has been shifted by four, accommodating for the extra four bases inserted upstream.
+The starting position of the location has been shifted by four, accommodating for the four extra bases inserted upstream.
+
+## Inserting the sequences of interest into another sequence.
+The example above illustrated how guest sequences can be inserted into the working sequences. In some cases the opposite may be desirable, such as inserting the prepared sequences into an expression vector to create a catalogue of vectors. This can be achieved using `gts infix` which is very similar to `gts insert`. First we must prepare some host vector. Here we will use the _pBAT5_ as an example, and insert the CDS sequences into the _HindIII_ digestion site located at position 115. Use one of the following commands or manually download the pBAT5 sequence from pepcore, which is (as far as the author knows) not available via TogoWS.
+
+```sh
+$ curl -LO https://www.embl.de/pepcore/pepcore_services/cloning/gb/pBAT5.txt
+# or
+$ wget https://www.embl.de/pepcore/pepcore_services/cloning/gb/pBAT5.txt
+```
+
+The following is the insertion command.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts infix 115 pBAT5.txt > ecoli_cds_vectors.gb
+```
+
+We can then use tools like `gts pick`, `gts summary`, and `gts query` to verify that the sequences have been successfully inserted.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts infix 115 pBAT5.txt | gts pick 1 | gts summary
+ pBAT5
+Sequence Summary
+      Length:	4,458
+           A:	1,106
+           C:	1,143
+           G:	1,147
+           T:	1,062
+Feature Summary
+    Features:	8
+         CDS:	3
+    promoter:	2
+  rep_origin:	1
+      source:	1
+  terminator:	1
+Qualifier Summary
+        gene:	7
+     db_xref:	6
+       label:	6
+        note:	6
+    vntifkey:	6
+ codon_start:	1
+gene_synonym:	1
+   locus_tag:	1
+    mol_type:	1
+    organism:	1
+     product:	1
+  protein_id:	1
+      strain:	1
+  sub_strain:	1
+transl_table:	1
+ translation:	1
+//
+```
+
+```sh
+gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts infix 115 pBAT5.txt | gts pick 1 | gts query
+seq	feature	location	gene
+pBAT5	promoter	1..19	T7 prom
+pBAT5	CDS	119..184	thrL
+pBAT5	terminator	234..362	T7 term
+pBAT5	CDS	complement(747..1838)	lacI reg
+pBAT5	promoter	2528..2556	amp prom
+pBAT5	CDS	2598..3458	amp marker
+pBAT5	rep_origin	3613..4232	pBR322 origin
+```
+
+We can also explicitly query the source feature to see that indeed the source feature from the original _E. coli_ file has been preserved to this file.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts infix 115 pBAT5.txt | gts pick 1 | gts select source | gts query --source
+seq	feature	location	db_xref	mol_type	organism	strain	sub_strain
+pBAT5	source	119..184	taxon:511145	genomic DNA	Escherichia coli str. K-12 substr. MG1655	K-12	MG1655
+```
+
+## Explore the tools yourself!
+This is just a brief overview of the multitude of manipulations that can be performed using GTS. There are commands for searching for oligomers, defining new features, rotating the coordinates of a circular sequence, and more. By installing the bash and zsh completion scripts you can easily find out what tools are available through shell completion, and by passing the `-h` or `--help` flag the commands will print a brief explanation of the command and its options. You can additionally look up manpages if they were installed, or refer to the [online manual](https://go-gts.github.io/gts/).
+
+If you have trouble using the software, stumble upon a bug, or have an idea for enhancements, we encourage you to open issues and pull requests to this repository. Our mission is to provide a tool with the best user experience possible, and more features to make our tools accessible to a wider audience (e.g. REST APIs and web interfaces) are on the way.
