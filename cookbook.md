@@ -70,16 +70,246 @@ As illustrated above, `gts summary` reports the length and composition of the se
 Say we only care about the CDS features in the GenBank file. Filtering features is easy in GTS, as the `gts select` command provides a simple yet flexible interface for selecting specific features.
 
 ```sh
-$ gts select CDS ecoli.gb > ecoli_cds.gb
+$ gts select CDS ecoli.gb > ecoli_select_cds.gb
 ```
 
-The argument given to the command is called a `selector`, the format of which is `[feature_key][/[qualifier][=regex]][[/[qualifier][=[regex]]...]`. Let's see some more examples to understand how this works. The following example returns the CDS which has the word "glucose" in the "product" qualifier.
+To confirm that the features of interest are selected, we can pipe the output to `gts summary`.
 
 ```sh
-$ gts select CDS/product=glucose ecoli.gb > ecoli_glucose_cds.gb
+$ gts select CDS ecoli.gb | gts summary
+NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+Sequence Summary
+            Length:	4,641,652
+                 A:	1,142,742
+                 C:	1,180,091
+                 G:	1,177,437
+                 T:	1,141,382
+Feature Summary
+          Features:	4,358
+               CDS:	4,357
+            source:	1
+Qualifier Summary
+           db_xref:	21,595
+       codon_start:	4,357
+              gene:	4,357
+      gene_synonym:	4,357
+         locus_tag:	4,357
+           product:	4,357
+      transl_table:	4,357
+        protein_id:	4,242
+       translation:	4,242
+         EC_number:	1,986
+            pseudo:	115
+ribosomal_slippage:	3
+     transl_except:	3
+          mol_type:	1
+          organism:	1
+            strain:	1
+        sub_strain:	1
+//
+```
+
+As we can see, only the CDS features (and the source which is mandatory) is remaining in the output. The argument given to the command is called a `selector`, the format of which is `[feature_key][/[qualifier][=regex]][[/[qualifier][=[regex]]...]`. Let's see some more examples to understand how this works. The following example returns the CDS which has the word "glucose" in the "product" qualifier.
+
+```sh
+$ gts select CDS/product=glucose ecoli.gb | gts summary
+NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+Sequence Summary
+      Length:	4,641,652
+           A:	1,142,742
+           C:	1,180,091
+           G:	1,177,437
+           T:	1,141,382
+Feature Summary
+    Features:	23
+         CDS:	22
+      source:	1
+Qualifier Summary
+     db_xref:	110
+ codon_start:	22
+        gene:	22
+gene_synonym:	22
+   locus_tag:	22
+     product:	22
+  protein_id:	22
+transl_table:	22
+ translation:	22
+   EC_number:	20
+    mol_type:	1
+    organism:	1
+      strain:	1
+  sub_strain:	1
+//
 ```
 
 The next example returns all features with a "locus_tag" value of "b0001".
 
 ```sh
+$ gts select /locus_tag=^b0001$ ecoli.gb | gts summary
+NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+Sequence Summary
+      Length:	4,641,652
+           A:	1,142,742
+           C:	1,180,091
+           G:	1,177,437
+           T:	1,141,382
+Feature Summary
+    Features:	3
+         CDS:	1
+        gene:	1
+      source:	1
+Qualifier Summary
+     db_xref:	10
+        gene:	2
+gene_synonym:	2
+   locus_tag:	2
+ codon_start:	1
+    mol_type:	1
+    organism:	1
+     product:	1
+  protein_id:	1
+      strain:	1
+  sub_strain:	1
+transl_table:	1
+ translation:	1
+//
 ```
+
+We can also pass multiple selectors to the command. The following command will select all `rRNA`, `tRNA`, and `ncRNA` features.
+
+```sh
+$ gts select rRNA tRNA ncRNA ecoli.gb | gts summary
+NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+Sequence Summary
+      Length:	4,641,652
+           A:	1,142,742
+           C:	1,180,091
+           G:	1,177,437
+           T:	1,141,382
+Feature Summary
+    Features:	181
+        tRNA:	86
+       ncRNA:	72
+        rRNA:	22
+      source:	1
+Qualifier Summary
+     db_xref:	684
+        gene:	180
+gene_synonym:	180
+   locus_tag:	180
+     product:	180
+        note:	86
+ ncRNA_class:	72
+    mol_type:	1
+    organism:	1
+      strain:	1
+  sub_strain:	1
+//
+```
+
+## Querying feature information.
+Retrieving various qualifier values from features to use for statistical analysis (such as enrichment analysis) is common practice. This can be achieved in GTS by using the `gts query` command. By default, `gts query` will report qualifier values that are common in all of the features. Here we will use rRNAs as an example.
+
+```sh
+$ gts select rRNA ecoli.gb | gts query
+seq	feature	location	db_xref	gene	gene_synonym	locus_tag	product
+NC_000913.3	rRNA	223771..225312	ASAP:ABE-0000677,ECOCYC:EG30090,EcoGene:EG30090,GeneID:944897	rrsH	ECK0201	b0201	16S ribosomal RNA
+NC_000913.3	rRNA	225759..228662	ASAP:ABE-0000684,ECOCYC:EG30083,EcoGene:EG30083,GeneID:944900	rrlH	ECK0204	b0204	23S ribosomal RNA
+NC_000913.3	rRNA	228756..228875	ASAP:ABE-0000686,ECOCYC:EG30076,EcoGene:EG30076,GeneID:944898	rrfH	ECK0205	b0205	5S ribosomal RNA
+NC_000913.3	rRNA	complement(2726069..2726188)	ASAP:ABE-0008519,ECOCYC:EG30075,EcoGene:EG30075,GeneID:947070	rrfG	ECK2586	b2588	5S ribosomal RNA
+NC_000913.3	rRNA	complement(2726281..2729184)	ASAP:ABE-0008521,ECOCYC:EG30082,EcoGene:EG30082,GeneID:947585	rrlG	ECK2587	b2589	23S ribosomal RNA
+NC_000913.3	rRNA	complement(2729616..2731157)	ASAP:ABE-0008525,ECOCYC:EG30089,EcoGene:EG30089,GeneID:947071	rrsG	ECK2589	b2591	16S ribosomal RNA
+NC_000913.3	rRNA	complement(3423423..3423542)	ASAP:ABE-0010740,ECOCYC:EG30091,EcoGene:EG30091,GeneID:947771	rrfF	ECK3259; rrfD-beta; rrfDbeta; rrvD	b3272	5S ribosomal RNA
+NC_000913.3	rRNA	complement(3423668..3423787)	ASAP:ABE-0010744,ECOCYC:EG30073,EcoGene:EG30073,GeneID:947769	rrfD	ECK3261	b3274	5S ribosomal RNA
+NC_000913.3	rRNA	complement(3423880..3426783)	ASAP:ABE-0010746,ECOCYC:EG30080,EcoGene:EG30080,GeneID:947773	rrlD	ECK3262	b3275	23S ribosomal RNA
+NC_000913.3	rRNA	complement(3427221..3428762)	ASAP:ABE-0010753,ECOCYC:EG30087,EcoGene:EG30087,GeneID:947777	rrsD	ECK3265	b3278	16S ribosomal RNA
+NC_000913.3	rRNA	3941808..3943349	ASAP:ABE-0012279,ECOCYC:EG30086,EcoGene:EG30086,GeneID:948270	rrsC	ECK3750	b3756	16S ribosomal RNA
+NC_000913.3	rRNA	3943704..3946607	ASAP:ABE-0012283,ECOCYC:EG30079,EcoGene:EG30079,GeneID:948268	rrlC	ECK3752	b3758	23S ribosomal RNA
+NC_000913.3	rRNA	3946700..3946819	ASAP:ABE-0012285,ECOCYC:EG30072,EcoGene:EG30072,GeneID:948273	rrfC	ECK3753	b3759	5S ribosomal RNA
+NC_000913.3	rRNA	4035531..4037072	ASAP:ABE-0012579,ECOCYC:EG30084,EcoGene:EG30084,GeneID:948332	rrsA	ECK3843	b3851	16S ribosomal RNA
+NC_000913.3	rRNA	4037519..4040423	ASAP:ABE-0012586,ECOCYC:EG30077,EcoGene:EG30077,GeneID:948341	rrlA	ECK3846	b3854	23S ribosomal RNA
+NC_000913.3	rRNA	4040517..4040636	ASAP:ABE-0012588,ECOCYC:EG30070,EcoGene:EG30070,GeneID:948345	rrfA	ECK3847	b3855	5S ribosomal RNA
+NC_000913.3	rRNA	4166659..4168200	ASAP:ABE-0012991,ECOCYC:EG30085,EcoGene:EG30085,GeneID:948466	rrsB	ECK3960	b3968	16S ribosomal RNA
+NC_000913.3	rRNA	4168641..4171544	ASAP:ABE-0012995,ECOCYC:EG30078,EcoGene:EG30078,GeneID:948473	rrlB	ECK3962	b3970	23S ribosomal RNA
+NC_000913.3	rRNA	4171637..4171756	ASAP:ABE-0012997,ECOCYC:EG30071,EcoGene:EG30071,GeneID:948471	rrfB	ECK3963	b3971	5S ribosomal RNA
+NC_000913.3	rRNA	4208147..4209688	ASAP:ABE-0013103,ECOCYC:EG30088,EcoGene:EG30088,GeneID:948511	rrsE	ECK3999	b4007	16S ribosomal RNA
+NC_000913.3	rRNA	4210043..4212946	ASAP:ABE-0013107,ECOCYC:EG30081,EcoGene:EG30081,GeneID:948509	rrlE	ECK4001	b4009	23S ribosomal RNA
+NC_000913.3	rRNA	4213040..4213159	ASAP:ABE-0013109,ECOCYC:EG30074,EcoGene:EG30074,GeneID:948516	rrfE	ECK4002	b4010	5S ribosomal RNA
+```
+
+There are a multitude of available options in `gts query`. Use `gts query --help` to print option information, or see the full documentation using `man gts-query` (if you have the documentation installed). An [online manual](https://go-gts.github.io/gts/gts-query.1.html) is also available.
+
+```sh
+$ gts query --help
+gts query: query information from the given sequence
+
+usage: gts query [--version] [-h | --help] [<args>] <seqin>
+
+positional arguments:
+  <seqin>               input sequence file (may be omitted if standard input
+                        is provided)
+
+optional arguments:
+  -d <delimiter>, --delimiter=<delimiter>
+                        string to insert between columns
+  --empty               allow missing qualifiers to be reported
+  --no-cache            do not use or create cache
+  -n <name> [-n <name> ...]
+                        qualifier name(s) to select
+  --no-header           do not print the header line
+  --no-key              do not report the feature key
+  --no-location         do not report the feature location
+  -o <output>, --output=<output>
+                        output table file (specifying `-` will force standard
+                        output)
+  --source              include the source feature(s)
+  -t <separator>, --separator=<separator>
+                        string to insert between qualifier values
+```
+
+## Extracting sequences from the GenBank file.
+Sequences corresponding to the feature regions can be extracted using the `gts extract` command. This is a good example of demonstrating the power of `gts select`. The following command will extract the CDS feature sequences.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract > ecoli_cds.gb
+```
+
+Let's check out the summary of the first sequence extracted by piping the output to the `gts pick` command.
+
+```sh
+$ NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+Sequence Summary
+      Length:	66
+           A:	21
+           C:	22
+           G:	12
+           T:	11
+Feature Summary
+    Features:	2
+         CDS:	1
+      source:	1
+Qualifier Summary
+     db_xref:	6
+ codon_start:	1
+        gene:	1
+gene_synonym:	1
+   locus_tag:	1
+    mol_type:	1
+    organism:	1
+     product:	1
+  protein_id:	1
+      strain:	1
+  sub_strain:	1
+transl_table:	1
+ translation:	1
+//
+```
+
+We can see that this CDS sequence is very short. To see which feature was extracted, use `gts query` to print the information. 
+
+```sh
+gts select CDS ecoli.gb | gts extract | gts pick 1 | gts query
+seq	feature	location	codon_start	db_xref	gene	gene_synonym	locus_tag	product	protein_id	transl_table	translation
+NC_000913.3	CDS	1..66	1	UniProtKB/Swiss-Prot:P0AD86,ASAP:ABE-0000006,ECOCYC:EG11277,EcoGene:EG11277,GeneID:944742	thrL	ECK0001	b0001	thr operon leader peptide	NP_414542.1	11	MKRISTTITTTITITTGNGAG
+```
+
