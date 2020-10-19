@@ -308,8 +308,71 @@ transl_table:	1
 We can see that this CDS sequence is very short. To see which feature was extracted, use `gts query` to print the information. 
 
 ```sh
-gts select CDS ecoli.gb | gts extract | gts pick 1 | gts query
+$ gts select CDS ecoli.gb | gts extract | gts pick 1 | gts query
 seq	feature	location	codon_start	db_xref	gene	gene_synonym	locus_tag	product	protein_id	transl_table	translation
 NC_000913.3	CDS	1..66	1	UniProtKB/Swiss-Prot:P0AD86,ASAP:ABE-0000006,ECOCYC:EG11277,EcoGene:EG11277,GeneID:944742	thrL	ECK0001	b0001	thr operon leader peptide	NP_414542.1	11	MKRISTTITTTITITTGNGAG
 ```
 
+`gts extract` is also able to select regions relative to the feature locations using the `-m` or `--range` option. The following command will extract regions from 20 bases upstream to 20 bases downstream of the start codon for each CDS.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract --range ^-20..^+20 > ecoli_cds_upstream.gb
+```
+
+## Inserting literal sequences.
+Now with a file of CDS sequences, you may want to insert sequences like primers into the start and end of each CDS. In the following example, we use `gts insert` to attach the sticky ends of a _HindIII_ digestion site.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga > ecoli_cds_insert.gb
+```
+
+The first argument of `gts insert` is called a [locator](https://go-gts.github.io/gts/gts-locator.7.html), which is used to identify the location in which the sequence should be inserted. In this case, `^` and `$` are specified, pointing to the start and end of the sequence respectively. The second argument specifies the guest sequence, which will normally be interpreted as a file, but if an `@` is prepended the sequence will be interpreted literally. Let's see how this changed our output by looking at the summary of the first sequence.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts pick 1 | gts summary
+NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+Sequence Summary
+      Length:	74
+           A:	23
+           C:	24
+           G:	14
+           T:	13
+Feature Summary
+    Features:	2
+         CDS:	1
+      source:	1
+Qualifier Summary
+     db_xref:	6
+ codon_start:	1
+        gene:	1
+gene_synonym:	1
+   locus_tag:	1
+    mol_type:	1
+    organism:	1
+     product:	1
+  protein_id:	1
+      strain:	1
+  sub_strain:	1
+transl_table:	1
+ translation:	1
+//
+```
+
+As you can see, the length of the sequence has grown to 74 bases from the original 66. We can confirm that the sequences were successfully inserted by observing the output in FASTA format.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts pick 1 -F fasta
+>NC_000913.3 Escherichia coli str. K-12 substr. MG1655, complete genome
+agctatgaaacgcattagcaccaccattaccaccaccatcaccattaccacaggtaacggtgcgggctga
+tcga
+```
+
+The sequence has `agct` before the CDS and `tcga` after the CDS. We can also check to see that the CDS feature has been translated accordingly by passing the output to `gts query`.
+
+```sh
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts pick 1 | gts query
+seq	feature	location	codon_start	db_xref	gene	gene_synonym	locus_tag	product	protein_id	transl_table	translation
+NC_000913.3	CDS	5..70	1	UniProtKB/Swiss-Prot:P0AD86,ASAP:ABE-0000006,ECOCYC:EG11277,EcoGene:EG11277,GeneID:944742	thrL	ECK0001	b0001	thr operon leader peptide	NP_414542.1	11	MKRISTTITTTITITTGNGAG
+```
+
+The starting position of the location has been shifted by four, accommodating for the extra four bases inserted upstream.
