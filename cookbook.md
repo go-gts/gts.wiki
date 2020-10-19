@@ -7,10 +7,6 @@
       * [Inserting literal sequences.](#inserting-literal-sequences)
       * [Inserting the sequences of interest into another sequence.](#inserting-the-sequences-of-interest-into-another-sequence)
       * [Explore the tools yourself!](#explore-the-tools-yourself)
-               * [Clone this wiki locally](#clone-this-wiki-locally)
-               * [Essential cookies](#essential-cookies)
-               * [Always active](#always-active)
-               * [Analytics cookies](#analytics-cookies)
 
 # The GTS Cookbook
 Here you will find examples of GTS tools in action.
