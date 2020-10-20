@@ -461,6 +461,9 @@ seq	feature	location	db_xref	mol_type	organism	strain	sub_strain
 pBAT5	source	119..184	taxon:511145	genomic DNA	Escherichia coli str. K-12 substr. MG1655	K-12	MG1655
 ```
 
+## Caching (automated intermediate file generation).
+You may have noticed that some tools take time to run the first time, but is quick to execute the second time. This is the result of a caching system that essentially generates intermediate files automatically in the background. The benefits of a cache system is especially evident when executing commands like `gts insert`, `gts infix`, and `gts pick`, as large numbers of sequences are read and parsed. The GTS GenBank parser is quite fast: about 2-3x faster than BioPython for reading the _E. coli_ genome file and extracted sequence files, but still can feel slow when reading large numbers of sequences. In the case of the pipeline above, reading the the sequence file containing the sequences for each CDS of _E. coli_ takes around 2.5 to 3 seconds. We can circumvent parsing entirely by intelligently generating cache files which can be referenced when the same command is invoked for the second time with the same inputs and options.
+
 ## Explore the tools yourself!
 This is just a brief overview of the multitude of manipulations that can be performed using GTS. There are commands for searching for oligomers, defining new features, rotating the coordinates of a circular sequence, and more. By installing the bash and zsh completion scripts you can easily find out what tools are available through shell completion, and by passing the `-h` or `--help` flag the commands will print a brief explanation of the command and its options. You can additionally look up manpages if they were installed, or refer to the [online manual](https://go-gts.github.io/gts/).
 
