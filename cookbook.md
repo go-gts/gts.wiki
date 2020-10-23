@@ -324,10 +324,10 @@ seq	feature	location	codon_start	db_xref	gene	gene_synonym	locus_tag	product	pro
 NC_000913.3	CDS	1..66	1	UniProtKB/Swiss-Prot:P0AD86,ASAP:ABE-0000006,ECOCYC:EG11277,EcoGene:EG11277,GeneID:944742	thrL	ECK0001	b0001	thr operon leader peptide	NP_414542.1	11	MKRISTTITTTITITTGNGAG
 ```
 
-`gts extract` is also able to select regions relative to the feature locations using the `-m` or `--range` option. The following command will extract regions from 20 bases upstream to 20 bases downstream of the start codon for each CDS.
+`gts extract` is also able to select regions relative to the feature locations by passing extra `locator` arguments. The following command will extract regions from 20 bases upstream to 20 bases downstream of the start codon for each CDS.
 
 ```sh
-$ gts select CDS ecoli.gb | gts extract --range ^-20..^+20 > ecoli_cds_upstream.gb
+$ gts select CDS ecoli.gb | gts extract ^-20..^+20 > ecoli_cds_upstream.gb
 ```
 
 ## Inserting literal sequences.
