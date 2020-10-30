@@ -12,6 +12,24 @@
 Here you will find examples of GTS tools in action.
 This page will be a good starting point for getting to know the GTS command line tool.
 
+## Getting the GTS command line tool.
+Installing the GTS command line tool is easy if you have Anaconda/Miniconda or Homebrew.
+Simply run one of the following commands.
+
+```sh
+# Anaconda/Miniconda
+$ conda install -c ktnyt gts-bio
+# Homebrew
+$ brew install go-gts/gts/gts-bio
+```
+
+If you do not, more information for installation can be found in the [README](https://github.com/go-gts/gts/blob/main/README.md).
+You can also use the Docker image to follow through the cookbook.
+
+```sh
+$ docker run --rm -it ktnyt/gts-bio bash
+```
+
 ## Downloading database entries with TogoWS.
 You can download various database entries via TogoWS using the `togo` command.
 For example, to download the GenBank file for _Escherichia coli_ str. K-12 substr. MG1655, complete genome:
