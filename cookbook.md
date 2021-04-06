@@ -460,7 +460,7 @@ transl_table:	1
 ```
 
 ```sh
-gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts infix 115 pBAT5.txt | gts pick 1 | gts query
+$ gts select CDS ecoli.gb | gts extract | gts insert ^ @agct | gts insert $ @tcga | gts infix 115 pBAT5.txt | gts pick 1 | gts query
 seq	feature	location	gene
 pBAT5	promoter	1..19	T7 prom
 pBAT5	CDS	119..184	thrL
